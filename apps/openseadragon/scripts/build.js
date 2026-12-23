@@ -132,7 +132,14 @@ async function pack() {
   const version = manifest.version;
   const outFilename = `openseadragon-spacemouse-${version}.chrome.zip`;
 
-  await execAsync(`zip -r ../${outFilename} .`, { cwd: constants.UNPACKED_OUT_DIR });
+  if (process.platform === "win32") {
+    await execAsync(
+      `powershell.exe -NoProfile -NonInteractive -Command "Compress-Archive -Path '*' -DestinationPath '../${outFilename}' -Force"`,
+      { cwd: constants.UNPACKED_OUT_DIR },
+    );
+  } else {
+    await execAsync(`zip -r ../${outFilename} .`, { cwd: constants.UNPACKED_OUT_DIR });
+  }
 
   console.log(`[pack] packed: ${outFilename}`);
 }

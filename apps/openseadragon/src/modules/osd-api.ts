@@ -42,6 +42,8 @@ export function applyMotionToOpenSeadragon(viewer: OpenSeadragon.Viewer, motion:
   }
   */
 
+  let hasMotion = false;
+
   // Pan
   if (motion.panX !== 0 || motion.panY !== 0) {
     const pan = viewport.getCenter();
@@ -52,6 +54,7 @@ export function applyMotionToOpenSeadragon(viewer: OpenSeadragon.Viewer, motion:
     // panX and panY might need flipping depending on your coordinate system
     const newPan = pan.plus(new OpenSeadragon.Point(motion.panX * panScale, motion.panY * panScale));
     viewport.panTo(newPan);
+    hasMotion = true;
   }
 
   // Zoom
@@ -60,6 +63,31 @@ export function applyMotionToOpenSeadragon(viewer: OpenSeadragon.Viewer, motion:
     // 1 + zoom is an assumed zoom factor — adjust if necessary
     const newZoom = Math.min(Math.max(0.5, zoom * (1 + motion.zoom)), 136.213);
     viewport.zoomTo(newZoom);
+    hasMotion = true;
+  }
+
+  if (hasMotion) {
+    const image = viewer.world.getItemAt(0);
+    if (image) {
+      const imageBounds = image.getBounds();
+      const viewportBounds = viewport.getBoundsNoRotate();
+      const center = viewport.getCenter();
+      const clampAxis = (position: number, start: number, imageSize: number, viewportSize: number) => {
+        const min = start + viewportSize / 2;
+        const max = start + imageSize - viewportSize / 2;
+        return min <= max ? Math.max(min, Math.min(max, position)) : start + imageSize / 2;
+      };
+      const constrainedCenter = new OpenSeadragon.Point(
+        clampAxis(center.x, imageBounds.x, imageBounds.width, viewportBounds.width),
+        clampAxis(center.y, imageBounds.y, imageBounds.height, viewportBounds.height),
+      );
+
+      if (constrainedCenter.x !== center.x || constrainedCenter.y !== center.y) {
+        viewport.panTo(constrainedCenter);
+      }
+    }
+
+    viewport.applyConstraints(false);
   }
 
   // Rotation - OpenSeadragon doesn't have built-in 3D rotation,
