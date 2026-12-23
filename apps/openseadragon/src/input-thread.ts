@@ -48,14 +48,15 @@ export default async function main() {
     if (e.source !== window.parent) return;
     if (!e.data || typeof e.data !== "object") return;
 
-    if (e.data.type === "toggle-rz-axis") {
-      const previousRzEnabled = config.rzEnabled;
-      config = { ...config, rzEnabled: !config.rzEnabled };
+    if (e.data.type === "toggle-z-axis" || e.data.type === "toggle-rz-axis") {
+      const axis = e.data.type === "toggle-z-axis" ? "zEnabled" : "rzEnabled";
+      const previousEnabled = config[axis];
+      config = { ...config, [axis]: !previousEnabled };
       multiplier = getMultiplier(config);
       void setConfig(config).catch((error) => {
-        config = { ...config, rzEnabled: previousRzEnabled };
+        config = { ...config, [axis]: previousEnabled };
         multiplier = getMultiplier(config);
-        console.error("[config] failed to save RZ axis state", error);
+        console.error(`[config] failed to save ${axis} state`, error);
       });
       return;
     }

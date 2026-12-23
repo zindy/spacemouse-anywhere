@@ -7,11 +7,15 @@ import { tick } from "./utils/tick";
 export default async function main() {
   console.log("content injection live");
   
-  const viewer = (window as any).__OSD_VIEWER__;
-  if (!viewer) {
-    console.warn("OpenSeadragon viewer not found");
-    return;
-  }
+  const viewer = window.__OSD_VIEWER__ ?? await new Promise<OpenSeadragon.Viewer>((resolve) => {
+    const onViewerReady = () => {
+      if (window.__OSD_VIEWER__) {
+        window.removeEventListener("spacemouse:viewer-ready", onViewerReady);
+        resolve(window.__OSD_VIEWER__);
+      }
+    };
+    window.addEventListener("spacemouse:viewer-ready", onViewerReady);
+  });
 
   const getFrameScanner = <T>(onFrameChange: (oldFrame: T, newFrame: T) => any) => {
     let oldFrame: T | undefined = undefined;
@@ -37,7 +41,12 @@ export default async function main() {
     const motion = getMotion(interval, newFrame);
 
     //We need to detect new key presses
-    const justPressed = oldFrame.buttons.map((val, i) => (val == false && newFrame.buttons[i] == true ? true : false));
+    const justPressed = newFrame.buttons.map((pressed, i) => pressed && !oldFrame.buttons[i]);
+
+    if (justPressed[5]) {
+      proxy.contentWindow?.postMessage({ type: "toggle-z-axis" }, "*");
+      motion.zoom = 0;
+    }
 
     if (justPressed[26]) {
       proxy.contentWindow?.postMessage({ type: "toggle-rz-axis" }, "*");

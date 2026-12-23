@@ -30,16 +30,16 @@ To install the unpacked extension, open your browser's extensions page:
 
 Enable **Developer mode**, choose **Load unpacked**, and select `apps/openseadragon/dist/unpacked`. The unpacked-install workflow is the same in these Chromium-based browsers. After rebuilding, return to the extensions page and click the extension's **Reload** button.
 
-The manifest currently enables the OpenSeadragon examples site and the University of Leeds Virtual Pathology site. To enable another site, add its URL pattern to both `content_scripts[].matches` and `web_accessible_resources[].matches` in [public/manifest.json](./public/manifest.json), rebuild, and reload the extension.
+The extension requests access to all HTTP and HTTPS websites and looks for an OpenSeadragon viewer on each page. Browser-internal pages are not supported. Some sites may prevent injection or use viewer setups the extension cannot detect.
 
 ## Inside the OpenSeadragon viewer
 
 The extension allows scene manipuation in Orbit mode. You can access the preferences and debugging UI via the extension icon button. There are some caveats:
 
 1. Rolling Left/Right is ignored. 
-2. Zooming In/Out is handled by the z-axis
+2. Zooming In/Out is handled by the z-axis. Button 5 toggles it on or off; it is enabled by default.
 3. No image rotation support (wasn't useful for my application)
-4. For now, websites must be added the manifest individually.
+4. The extension only controls OpenSeadragon viewers it can detect.
 5. The "FIT" button recenters the image.
 
 ## How does this work?
@@ -56,7 +56,7 @@ I'd like to gather feedback and build features that matter the most to the users
 
 ## Disclaimer
 
-Take this as an experiment rather than a finished extension. Especially since (for now) you will have to add your own sites to the manifest.
+Take this as an experiment rather than a finished extension. Some sites and viewer configurations may not work.
 
 ## Credit
 

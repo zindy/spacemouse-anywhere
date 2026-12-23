@@ -33,22 +33,6 @@ export function applyMotionToOpenSeadragon(viewer: OpenSeadragon.Viewer, motion:
     return;
   }
 
-  /*
-  // Full screen
-  if (justPressed[5] == true) {
-    viewer.setFullScreen(!viewer.isFullPage());
-    // Give focus to viewer canvas after fullscreen
-    setTimeout(() => {
-      const container = viewer.container;
-      if (container) {
-        console.log("refocussing...")
-        container.focus?.(); // HTML element focus
-      }
-    }, 100); // Small delay to wait for fullscreen transition
-    return;
-  }
-  */
-
   let hasMotion = false;
 
   // Pan
