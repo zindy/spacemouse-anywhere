@@ -9,6 +9,12 @@ export interface ConfigV1 {
   rx: number;
   ry: number;
   rz: number;
+  xEnabled: boolean;
+  yEnabled: boolean;
+  zEnabled: boolean;
+  rxEnabled: boolean;
+  ryEnabled: boolean;
+  rzEnabled: boolean;
 }
 export const DEFAULT_CONFIG: ConfigV1 = {
   sensitivity: 5,
@@ -18,6 +24,12 @@ export const DEFAULT_CONFIG: ConfigV1 = {
   rx: 1,
   ry: 1,
   rz: 1,
+  xEnabled: true,
+  yEnabled: true,
+  zEnabled: true,
+  rxEnabled: true,
+  ryEnabled: true,
+  rzEnabled: false,
 };
 
 const BASE_MULTIPLIER = Object.freeze([2, 2, 2, 1, 1, 2]) as GamepadAxes;
@@ -25,17 +37,22 @@ const SENSITIVITY_SCALE = [0.075, 0.15, 0.25, 0.5, 0.8, 1.2, 1.8, 2.4, 5, 8] as 
 
 export function getMultiplier(config: ConfigV1) {
   return [
-    BASE_MULTIPLIER[0] * SENSITIVITY_SCALE[config.sensitivity] * config.x,
-    BASE_MULTIPLIER[1] * SENSITIVITY_SCALE[config.sensitivity] * config.y,
-    BASE_MULTIPLIER[2] * SENSITIVITY_SCALE[config.sensitivity] * config.z,
-    BASE_MULTIPLIER[3] * SENSITIVITY_SCALE[config.sensitivity] * config.rx,
-    BASE_MULTIPLIER[4] * SENSITIVITY_SCALE[config.sensitivity] * config.ry,
-    BASE_MULTIPLIER[5] * SENSITIVITY_SCALE[config.sensitivity] * config.rz,
+    BASE_MULTIPLIER[0] * SENSITIVITY_SCALE[config.sensitivity] * config.x * Number(config.xEnabled),
+    BASE_MULTIPLIER[1] * SENSITIVITY_SCALE[config.sensitivity] * config.y * Number(config.yEnabled),
+    BASE_MULTIPLIER[2] * SENSITIVITY_SCALE[config.sensitivity] * config.z * Number(config.zEnabled),
+    BASE_MULTIPLIER[3] * SENSITIVITY_SCALE[config.sensitivity] * config.rx * Number(config.rxEnabled),
+    BASE_MULTIPLIER[4] * SENSITIVITY_SCALE[config.sensitivity] * config.ry * Number(config.ryEnabled),
+    BASE_MULTIPLIER[5] * SENSITIVITY_SCALE[config.sensitivity] * config.rz * Number(config.rzEnabled),
   ] as const;
 }
 
+function withDefaults(config?: Partial<ConfigV1> | null): ConfigV1 {
+  return { ...DEFAULT_CONFIG, ...config };
+}
+
 export async function getConfig() {
-  return ((await chrome.storage.sync.get(CONFIG_KEY_V1))[CONFIG_KEY_V1] as ConfigV1) ?? DEFAULT_CONFIG;
+  const config = (await chrome.storage.sync.get(CONFIG_KEY_V1))[CONFIG_KEY_V1] as Partial<ConfigV1> | undefined;
+  return withDefaults(config);
 }
 
 export async function setConfig(config: ConfigV1) {
@@ -48,7 +65,7 @@ export function onConfigChange(handler: (newValue: ConfigV1) => any) {
   chrome.storage.sync.onChanged.addListener((changes) => {
     for (let [key, { newValue }] of Object.entries(changes)) {
       if (key === CONFIG_KEY_V1) {
-        handler(newValue);
+        handler(withDefaults(newValue));
       }
     }
   });

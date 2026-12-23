@@ -1,5 +1,7 @@
 import { EMPTY_AXES, GamepadAxes, GamepadSnapshot, GamepadStatus } from "./device";
 
+const RZ_SPEED_MULTIPLIER = 100; // 20x the existing 5x zoom multiplier
+
 /**
  * Get a function that when recalled repeatedly, the given change handler is invoked
  * with the old and new values for each change.
@@ -99,7 +101,7 @@ export function getMotion(interval: number, snapshot: GamepadSnapshot): Motion {
       zoom: mouseZ * 5 * interval,
       rotateX: mouseRotateX * interval,
       rotateY: mouseRotateY * interval,
-      rotateZ: mouseRotateZ * interval,
+      rotateZ: mouseRotateZ * RZ_SPEED_MULTIPLIER * interval,
       panX: mouseX * interval,
       panY: mouseY * interval,
       buttons: buttons,

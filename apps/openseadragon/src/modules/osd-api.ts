@@ -6,6 +6,13 @@ export function applyMotionToOpenSeadragon(viewer: OpenSeadragon.Viewer, motion:
   const viewport = viewer.viewport;
   if (!viewport) return;
 
+  if (justPressed[8] == true) {
+    const nextRotation = (Math.floor(viewport.getRotation() / 90) + 1) * 90;
+    viewport.setRotation(nextRotation);
+    viewport.applyConstraints(false);
+    return;
+  }
+
   // Home
   if (justPressed[1] == true) {
     console.log("1 was pressed...");
@@ -90,10 +97,8 @@ export function applyMotionToOpenSeadragon(viewer: OpenSeadragon.Viewer, motion:
     viewport.applyConstraints(false);
   }
 
-  // Rotation - OpenSeadragon doesn't have built-in 3D rotation,
-  // but if you want to support image rotation (2D), you can try:
-  if (false && motion.rotateZ !== 0) {
-    const currentRotation = viewport.getRotation();
-    viewport.setRotation(currentRotation + motion.rotateZ);
+  if (motion.rotateZ !== 0) {
+    viewport.setRotation(viewport.getRotation() + motion.rotateZ);
+    viewport.applyConstraints(false);
   }
 }

@@ -1,4 +1,4 @@
-import { CONFIG_KEY_V1, ConfigV1, DEFAULT_CONFIG, getMultiplier, onConfigChange } from "./modules/config";
+import { ConfigV1, getConfig, getMultiplier, onConfigChange, setConfig } from "./modules/config";
 import { GamepadAxes, GamepadSnapshot, GamepadStatus, getGamepadSnapshot } from "./modules/device";
 import {
   FrameBufferChange,
@@ -28,7 +28,7 @@ export default async function main() {
 
   let bufferUpdater = (change: FrameBufferChange) => getUpdatedBuffer(buffer, change);
 
-  const config = ((await chrome.storage.sync.get(CONFIG_KEY_V1))[CONFIG_KEY_V1] as ConfigV1) ?? DEFAULT_CONFIG;
+  let config = await getConfig();
   let multiplier = getMultiplier(config);
 
   console.log("[config] effective multiplier", multiplier);
@@ -45,6 +45,21 @@ export default async function main() {
   let avgScanInterval = getRollingAverager(0.04);
 
   const handleFrameRequest = (e: MessageEvent) => {
+    if (e.source !== window.parent) return;
+    if (!e.data || typeof e.data !== "object") return;
+
+    if (e.data.type === "toggle-rz-axis") {
+      const previousRzEnabled = config.rzEnabled;
+      config = { ...config, rzEnabled: !config.rzEnabled };
+      multiplier = getMultiplier(config);
+      void setConfig(config).catch((error) => {
+        config = { ...config, rzEnabled: previousRzEnabled };
+        multiplier = getMultiplier(config);
+        console.error("[config] failed to save RZ axis state", error);
+      });
+      return;
+    }
+
     if (e.data.type !== "requestframe") return;
 
     avgBufferInterval.next(e.data.timestamp - lastBufferRequest);
@@ -89,6 +104,7 @@ export default async function main() {
   });
 
   onConfigChange((newValue) => {
+    config = newValue;
     multiplier = getMultiplier(newValue);
     console.log("[config] effective multiplier", multiplier);
   });

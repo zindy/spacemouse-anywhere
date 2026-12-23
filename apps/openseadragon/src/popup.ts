@@ -24,6 +24,13 @@ export default async function main() {
   const invertryElement = configForm.querySelector<HTMLInputElement>(`[name="invertry"]`)!;
   const invertrzElement = configForm.querySelector<HTMLInputElement>(`[name="invertrz"]`)!;
 
+  const enablexElement = configForm.querySelector<HTMLInputElement>(`[name="enablex"]`)!;
+  const enableyElement = configForm.querySelector<HTMLInputElement>(`[name="enabley"]`)!;
+  const enablezElement = configForm.querySelector<HTMLInputElement>(`[name="enablez"]`)!;
+  const enablerxElement = configForm.querySelector<HTMLInputElement>(`[name="enablerx"]`)!;
+  const enableryElement = configForm.querySelector<HTMLInputElement>(`[name="enablery"]`)!;
+  const enablerzElement = configForm.querySelector<HTMLInputElement>(`[name="enablerz"]`)!;
+
   const scanElement = document.getElementById("scan") as HTMLInputElement;
   const fpsElement = document.getElementById("fps") as HTMLInputElement;
   const latencyElement = document.getElementById("latency") as HTMLInputElement;
@@ -138,6 +145,12 @@ export default async function main() {
       rx: invertrxElement.checked ? -1 : 1,
       ry: invertryElement.checked ? -1 : 1,
       rz: invertrzElement.checked ? -1 : 1,
+      xEnabled: enablexElement.checked,
+      yEnabled: enableyElement.checked,
+      zEnabled: enablezElement.checked,
+      rxEnabled: enablerxElement.checked,
+      ryEnabled: enableryElement.checked,
+      rzEnabled: enablerzElement.checked,
     };
 
     setConfig(newConfig);
@@ -152,6 +165,12 @@ export default async function main() {
     invertrxElement.checked = config.rx < 0;
     invertryElement.checked = config.ry < 0;
     invertrzElement.checked = config.rz < 0;
+    enablexElement.checked = config.xEnabled;
+    enableyElement.checked = config.yEnabled;
+    enablezElement.checked = config.zEnabled;
+    enablerxElement.checked = config.rxEnabled;
+    enableryElement.checked = config.ryEnabled;
+    enablerzElement.checked = config.rzEnabled;
   };
 
   getConfig().then(applyConfig);

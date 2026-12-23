@@ -23,6 +23,8 @@ export default async function main() {
     };
   };
 
+  const proxy = document.getElementById("spacemouse-extension") as HTMLIFrameElement;
+
   let restoreCommandId: number | null = null;
 
   const frameScanner = getFrameScanner((oldFrame: GamepadSnapshotBuffer, newFrame: GamepadSnapshotBuffer) => {
@@ -37,6 +39,10 @@ export default async function main() {
     //We need to detect new key presses
     const justPressed = oldFrame.buttons.map((val, i) => (val == false && newFrame.buttons[i] == true ? true : false));
 
+    if (justPressed[26]) {
+      proxy.contentWindow?.postMessage({ type: "toggle-rz-axis" }, "*");
+    }
+
     //console.log("[config] frame", newFrame.axes);
     //console.log("[buttons]",newFrame.buttons);
     //console.log("[config] motion vector", motion);
@@ -45,7 +51,6 @@ export default async function main() {
 
   let sendTime = 0;
   let latency = 0;
-  const proxy = document.getElementById("spacemouse-extension") as HTMLIFrameElement;
   window.addEventListener("message", (e) => {
     if (e.data.type !== "frame") return;
     frameScanner(e.data as GamepadSnapshotBuffer);

@@ -86,6 +86,10 @@ input[type="checkbox"] {
   grid-template-columns: 1fr auto;
 }
 
+.axis-row {
+  grid-template-columns: 1fr auto auto;
+}
+
 .form-linear-layout {
   display: grid;
   gap: 4px;
