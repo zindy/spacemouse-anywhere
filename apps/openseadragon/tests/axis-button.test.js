@@ -53,6 +53,7 @@ test("button 5 toggles saved zoom once per press without changing rotation or fu
   parent.requestAnimationFrame = () => {};
   parent.__OSD_VIEWER__ = {
     viewport: {},
+    addHandler() {},
     setFullScreen: () => { fullscreenCalls++; },
   };
 

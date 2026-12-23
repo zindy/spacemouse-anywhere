@@ -29,6 +29,12 @@ export default async function main() {
 
   const proxy = document.getElementById("spacemouse-extension") as HTMLIFrameElement;
 
+  viewer.addHandler("full-page", ({ fullPage }) => {
+    if (fullPage) {
+      proxy.style.setProperty("display", "block", "important");
+    }
+  });
+
   let restoreCommandId: number | null = null;
 
   const frameScanner = getFrameScanner((oldFrame: GamepadSnapshotBuffer, newFrame: GamepadSnapshotBuffer) => {

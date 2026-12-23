@@ -44,19 +44,27 @@ function createPage() {
     requestAnimationFrame() {},
   };
   class Viewer {
+    handlers = new Map();
+    addHandler(type, handler) {
+      this.handlers.set(type, handler);
+    }
     isOpen() {
       return true;
     }
   }
+  const proxy = {
+    contentWindow: { postMessage: (message) => messages.push(message) },
+    style: { display: "", setProperty(name, value) { this[name] = value; } },
+  };
   const context = {
     window,
-    document: { getElementById: () => ({ contentWindow: { postMessage: (message) => messages.push(message) } }) },
+    document: { getElementById: () => proxy },
     Event: class { constructor(type) { this.type = type; } },
     performance: { now: () => 1 },
     console,
     setTimeout: (callback) => timers.push(callback),
   };
-  return { window, Viewer, context, timers, messages };
+  return { window, Viewer, context, timers, messages, proxy };
 }
 
 test("captures an existing page viewer before starting output", async () => {
@@ -68,6 +76,23 @@ test("captures an existing page viewer before starting output", async () => {
   await Promise.resolve();
   assert.equal(page.window.__OSD_VIEWER__, page.window.viewer);
   assert.equal(page.messages[0]?.type, "requestframe");
+});
+
+test("keeps the input iframe visible when the viewer enters full-page mode", () => {
+  const page = createPage();
+  const viewer = new page.Viewer();
+  page.window.__OSD_VIEWER__ = viewer;
+  runInNewContext(outputScript, page.context);
+  assert.equal(page.proxy.style.display, "");
+
+  page.proxy.style.display = "none";
+  viewer.handlers.get("full-page")({ fullPage: true });
+  assert.equal(page.proxy.style.display, "block");
+  assert.equal(page.messages[0]?.type, "requestframe");
+
+  page.proxy.style.display = "";
+  viewer.handlers.get("full-page")({ fullPage: false });
+  assert.equal(page.proxy.style.display, "");
 });
 
 test("starts output when a later viewer is captured", async () => {
